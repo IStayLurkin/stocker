@@ -1,0 +1,23 @@
+# GPU-Accelerated Dependencies
+# For NVIDIA RTX 3090 Ti with CUDA 12.x
+
+# PyTorch with CUDA support
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch>=2.1.0
+torchvision>=0.16.0
+
+# Hugging Face Transformers for FinBERT
+transformers>=4.35.0
+accelerate>=0.25.0
+safetensors>=0.4.0
+
+# Optimizations
+bitsandbytes>=0.41.0  # 8-bit quantization for large models
+flash-attn>=2.3.0     # Flash Attention for faster inference (optional)
+
+# GPU Monitoring
+nvidia-ml-py>=12.535.0
+gpustat>=1.1.1
+
+# Note: Ensure CUDA 12.1+ is installed on your system
+# Install with: pip install -r requirements-gpu.txt

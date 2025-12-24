@@ -1,0 +1,249 @@
+# Stocker Configuration
+# Copy to config.yaml and add your API keys
+
+# =============================================================================
+# API Keys (Required - Get free keys from these services)
+# =============================================================================
+api_keys:
+  # Alpha Vantage - https://www.alphavantage.co/support/#api-key
+  # Free tier: 25 requests/day, 5 requests/minute
+  alpha_vantage: "YOUR_ALPHA_VANTAGE_KEY"
+  
+  # Finnhub - https://finnhub.io/register
+  # Free tier: 60 requests/minute
+  finnhub: "YOUR_FINNHUB_KEY"
+  
+  # NewsAPI - https://newsapi.org/register
+  # Free tier: 100 requests/day (dev only, no production)
+  newsapi: "YOUR_NEWSAPI_KEY"
+
+# =============================================================================
+# Scanner Settings
+# =============================================================================
+scanner:
+  # Pre-market scanning
+  premarket:
+    enabled: true
+    # Minimum gap percentage to flag (4% is typical for momentum plays)
+    min_gap_percent: 4.0
+    # Maximum gap (avoid already-extended stocks)
+    max_gap_percent: 50.0
+    # Minimum pre-market volume
+    min_volume: 50000
+    # Minimum average daily volume (liquidity filter)
+    min_avg_volume: 500000
+    # Price filters
+    min_price: 1.00
+    max_price: 100.00
+    # Float filters (low float = higher volatility)
+    max_float: 50000000  # 50M shares
+    
+  # Scan scheduling (cron-like)
+  schedule:
+    # Start scanning at 4:00 AM ET
+    start_time: "04:00"
+    # Stop at market open
+    end_time: "09:30"
+    # Interval between scans (seconds)
+    interval: 60
+    
+  # Watchlist symbols to always include
+  watchlist: []
+
+# =============================================================================
+# Sentiment Analysis Settings
+# =============================================================================
+sentiment:
+  # Enable sentiment analysis
+  enabled: true
+  
+  # Analysis engine: "vader" (fast, CPU) or "finbert" (accurate, GPU)
+  engine: "vader"
+  
+  # Minimum articles required for sentiment calculation
+  min_articles: 3
+  
+  # Time window for news (hours)
+  news_lookback_hours: 24
+  
+  # Sentiment thresholds
+  thresholds:
+    bullish: 0.3      # Above this = bullish signal
+    bearish: -0.3     # Below this = bearish signal
+    strong_bullish: 0.6
+    strong_bearish: -0.6
+    
+  # FinBERT settings (GPU)
+  finbert:
+    # Model to use (ProsusAI/finbert is the standard)
+    model: "ProsusAI/finbert"
+    # Use GPU if available
+    use_gpu: true
+    # Batch size for inference
+    batch_size: 16
+    # Use 8-bit quantization for lower VRAM usage
+    quantize_8bit: false
+
+# =============================================================================
+# Technical Analysis Settings
+# =============================================================================
+technical:
+  # Indicators to calculate
+  indicators:
+    rsi:
+      enabled: true
+      period: 14
+      overbought: 70
+      oversold: 30
+    macd:
+      enabled: true
+      fast_period: 12
+      slow_period: 26
+      signal_period: 9
+    volume_sma:
+      enabled: true
+      period: 20
+    atr:
+      enabled: true
+      period: 14
+      
+  # Support/Resistance detection
+  support_resistance:
+    enabled: true
+    lookback_days: 20
+
+# =============================================================================
+# Scoring System
+# =============================================================================
+scoring:
+  # Weight distribution for final score (must sum to 1.0)
+  weights:
+    gap_size: 0.20
+    volume_ratio: 0.20
+    sentiment: 0.25
+    technical: 0.20
+    catalyst_strength: 0.15
+    
+  # Minimum score to include in results (0-100)
+  min_score: 50
+  
+  # Score adjustments
+  adjustments:
+    # Bonus for low float stocks
+    low_float_bonus: 5
+    # Bonus for first-time gap (not previous gapper)
+    fresh_catalyst_bonus: 10
+    # Penalty for already extended (gapped multiple days)
+    extended_penalty: -15
+
+# =============================================================================
+# Data Management
+# =============================================================================
+data:
+  # Cache settings
+  cache:
+    enabled: true
+    # Cache directory
+    directory: "~/.cache/stocker"
+    # Quote cache TTL (seconds)
+    quote_ttl: 30
+    # News cache TTL (seconds)
+    news_ttl: 300
+    # Historical data cache TTL (seconds)
+    historical_ttl: 3600
+    
+  # Data sanitization
+  sanitize:
+    enabled: true
+    # Remove outliers beyond N standard deviations
+    outlier_std: 3.0
+    # Fill missing data method: "ffill", "interpolate", "drop"
+    missing_data: "ffill"
+    # Validate price sanity (detect bad data)
+    validate_prices: true
+    
+  # Rate limiting
+  rate_limit:
+    # Maximum requests per minute per API
+    alpha_vantage: 5
+    finnhub: 60
+    newsapi: 10
+    yahoo: 100
+
+# =============================================================================
+# User Interface Settings
+# =============================================================================
+ui:
+  # Theme: "dark", "light", or "system"
+  theme: "dark"
+  
+  # Refresh rate for live data (milliseconds)
+  refresh_rate: 1000
+  
+  # Default window size
+  window:
+    width: 1920
+    height: 1080
+    
+  # Chart settings
+  charts:
+    candlestick_colors:
+      up: "#26a69a"
+      down: "#ef5350"
+    volume_colors:
+      up: "#26a69a80"
+      down: "#ef535080"
+      
+  # Notification settings
+  notifications:
+    enabled: true
+    # Sound alerts for high-score stocks
+    sound_alerts: true
+    # Minimum score to trigger alert
+    alert_threshold: 80
+    
+  # System tray
+  system_tray:
+    enabled: true
+    minimize_to_tray: true
+
+# =============================================================================
+# Logging
+# =============================================================================
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR
+  level: "INFO"
+  
+  # Log file location
+  file: "~/.local/share/stocker/logs/stocker.log"
+  
+  # Rotate logs
+  rotation: "10 MB"
+  retention: "7 days"
+  
+  # Log API calls (for debugging)
+  log_api_calls: false
+
+# =============================================================================
+# Performance & Hardware
+# =============================================================================
+performance:
+  # Number of worker threads for parallel processing
+  # Set to 0 for auto-detect (uses CPU count)
+  workers: 0
+  
+  # GPU settings
+  gpu:
+    # Enable GPU acceleration for ML models
+    enabled: true
+    # Specific GPU device ID (-1 for auto)
+    device_id: -1
+    # Memory limit (fraction of VRAM, 0.8 = 80%)
+    memory_fraction: 0.8
+    
+  # Memory management
+  memory:
+    # Clear cache when memory usage exceeds this (MB)
+    max_cache_size: 4096
+    # Batch size for bulk operations
+    batch_size: 100
